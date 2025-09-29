@@ -72,13 +72,13 @@ INSERT INTO employee_details (employee_id, birth_date, gender, civil_status, con
 
 -- 7. Users table
 INSERT INTO users (username, password_hash, role_id, employee_id) VALUES
-('msantos', '$2y$10$abcdefghijklmnopqrstuvwxyz', 5, 1),
-('jdelacruz', '$2y$10$bcdefghijklmnopqrstuvwxyza', 7, 2),
-('arodriguez', '$2y$10$cdefghijklmnopqrstuvwxyzab', 6, 3),
-('cgarcia', '$2y$10$defghijklmnopqrstuvwxyzabc', 5, 4),
-('ltan', '$2y$10$efghijklmnopqrstuvwxyzabcd', 3, 5),
-('rcruz', '$2y$10$fghijklmnopqrstuvwxyzabcde', 1, 6),
-('ereyes', '$2y$10$ghijklmnopqrstuvwxyzabcdef', 6, 7);
+('msantos', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 5, 1),
+('jdelacruz', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 7, 2),
+('arodriguez', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 6, 3),
+('cgarcia', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 5, 4),
+('ltan', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, 5),
+('rcruz', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 6),
+('ereyes', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 6, 7);
 
 -- 8. User sessions table
 INSERT INTO user_sessions (user_id, session_token, expires_at, ip_address) VALUES
@@ -386,6 +386,43 @@ INSERT INTO compensation_insights (department_id, total_salary, avg_salary, equi
 (5, 1,476,000.00, 49200.00, 0.94, '2024-09-01'),
 (6, 774,000.00, 64500.00, 0.96, '2024-09-01'),
 (7, 513,600.00, 42800.00, 0.93, '2024-09-01');
+
+-- 39. Employee compensation (historical/current)
+INSERT INTO employee_compensation (employee_id, base_salary, pay_frequency, allowance_total, currency, effective_date, end_date) VALUES
+(1, 52000.00, 'Monthly', 5000.00, 'PHP', '2024-01-01', NULL),
+(2, 78000.00, 'Monthly', 8000.00, 'PHP', '2024-01-01', NULL),
+(3, 38000.00, 'Monthly', 3000.00, 'PHP', '2024-01-01', NULL),
+(4, 72000.00, 'Monthly', 7000.00, 'PHP', '2024-01-01', NULL),
+(5, 58000.00, 'Monthly', 4000.00, 'PHP', '2024-01-01', NULL),
+(6, 75000.00, 'Monthly', 15000.00, 'PHP', '2024-07-01', NULL),
+(7, 28000.00, 'Monthly', 2500.00, 'PHP', '2024-04-01', NULL);
+
+-- 40. Additional sample users and related data (Compensation Manager, Payroll Administrator)
+-- Employees
+INSERT INTO employees (employee_number, first_name, last_name, department_id, position_id, hire_date, status) VALUES
+('EMP008', 'Paolo', 'Santos', 6, 6, '2023-03-15', 'Active'),
+('EMP009', 'Grace', 'Lim', 7, 7, '2022-11-01', 'Active');
+
+-- Employee details
+INSERT INTO employee_details (employee_id, birth_date, gender, civil_status, contact_number, email, address, emergency_contact_name, emergency_contact_number, sss_no, philhealth_no, pagibig_no, tin_no, employment_type) VALUES
+((SELECT id FROM employees WHERE employee_number='EMP008'), '1987-02-10', 'M', 'Married', '09170000008', 'paolo.santos@hospital.com', '123 HR Ave, Quezon City', 'Lara Santos', '09180000008', '03-8000000-8', '12-800000000-8', '8000-0000-0008', '800-000-000-008', 'Regular'),
+((SELECT id FROM employees WHERE employee_number='EMP009'), '1990-05-21', 'F', 'Single', '09170000009', 'grace.lim@hospital.com', '456 Admin St, Manila', 'Peter Lim', '09180000009', '03-9000000-9', '12-900000000-9', '9000-0000-0009', '900-000-000-009', 'Regular');
+
+-- Bank accounts
+INSERT INTO bank_accounts (employee_id, bank_name, account_number) VALUES
+((SELECT id FROM employees WHERE employee_number='EMP008'), 'BPI', '8901234567'),
+((SELECT id FROM employees WHERE employee_number='EMP009'), 'BDO', '9012345678');
+
+-- Users for new roles (temporary hash; run password.php to set Password123!)
+INSERT INTO users (username, password_hash, role_id, employee_id) VALUES
+('compmgr', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 2, (SELECT id FROM employees WHERE employee_number='EMP008')),
+('padmin',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 4, (SELECT id FROM employees WHERE employee_number='EMP009'));
+
+-- Compensation for new employees
+INSERT INTO employee_compensation (employee_id, base_salary, pay_frequency, allowance_total, currency, effective_date, end_date)
+SELECT id, 85000.00, 'Monthly', 6000.00, 'PHP', '2024-01-01', NULL FROM employees WHERE employee_number='EMP008';
+INSERT INTO employee_compensation (employee_id, base_salary, pay_frequency, allowance_total, currency, effective_date, end_date)
+SELECT id, 50000.00, 'Monthly', 3000.00, 'PHP', '2024-01-01', NULL FROM employees WHERE employee_number='EMP009';
 
 -- =====================================================
 -- FOREIGN KEY CONSTRAINTS (to be added after initial data load)

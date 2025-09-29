@@ -1,0 +1,14 @@
+please create a backend read operation of @employees.php  to integrate with a database @hr4_full_schema.sql @hr4_all_tables_complete.sql 
+
+
+
+employees url @employees.php : http://localhost/HR4_COMPEN&INTELLI/routing/app.php?page=employees
+
+after clicking the <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Apply</button>
+it direct in http://localhost/HR4_COMPEN&INTELLI/routing/app.php?id=&q=&dept=
+
+@app.php i think you should edit it is cause by this file kindly change it cause some files happen also the error 
+
+
+@settings.php  kindly turn it to organize look and don't make it messy, if the table have many record  make it like it don't look many record cause if there are many records other components will not be see because they all in the buttom 
+

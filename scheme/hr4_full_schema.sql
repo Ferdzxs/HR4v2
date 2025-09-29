@@ -134,8 +134,10 @@ CREATE TABLE payroll_entries (
     period_id INT,
     basic_salary DECIMAL(10,2),
     overtime DECIMAL(10,2),
+    bonuses DECIMAL(10,2) DEFAULT 0,
     deductions DECIMAL(10,2),
     net_pay DECIMAL(10,2),
+    status ENUM('Pending','Processed','Disbursed') DEFAULT 'Pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id),
@@ -175,12 +177,14 @@ CREATE TABLE government_contributions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     employee_id INT,
     period_id INT,
+    payroll_entry_id INT NULL,
     contribution_type ENUM('SSS','PhilHealth','PagIBIG'),
     amount DECIMAL(10,2),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id),
-    FOREIGN KEY (period_id) REFERENCES payroll_periods(id)
+    FOREIGN KEY (period_id) REFERENCES payroll_periods(id),
+    FOREIGN KEY (payroll_entry_id) REFERENCES payroll_entries(id)
 );
 
 -- Tax calculations table
@@ -260,6 +264,7 @@ CREATE TABLE benefit_claims (
     claim_amount DECIMAL(10,2),
     claim_date DATE,
     status ENUM('Pending','Approved','Rejected','Paid') DEFAULT 'Pending',
+    rejection_reason VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id),
@@ -354,6 +359,40 @@ CREATE TABLE compensation_plans (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+-- ================================================
+-- EMPLOYEE COMPENSATION (HISTORICAL)
+-- ================================================
+CREATE TABLE employee_compensation (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT NOT NULL,
+    base_salary DECIMAL(12,2) NOT NULL,
+    pay_frequency ENUM('Monthly','SemiMonthly','BiWeekly','Weekly') DEFAULT 'Monthly',
+    allowance_total DECIMAL(12,2) DEFAULT 0,
+    currency CHAR(3) DEFAULT 'PHP',
+    effective_date DATE NOT NULL,
+    end_date DATE NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+);
+
+-- Current compensation view selects latest effective row per employee
+CREATE OR REPLACE VIEW v_employee_current_compensation AS
+SELECT ec.employee_id,
+       ec.base_salary,
+       ec.pay_frequency,
+       ec.allowance_total,
+       ec.currency,
+       ec.effective_date
+FROM employee_compensation ec
+JOIN (
+    SELECT employee_id, MAX(effective_date) AS max_eff
+    FROM employee_compensation
+    WHERE end_date IS NULL OR end_date >= CURDATE()
+    GROUP BY employee_id
+) t
+  ON t.employee_id = ec.employee_id AND t.max_eff = ec.effective_date;
 
 CREATE TABLE merit_increases (
     id INT AUTO_INCREMENT PRIMARY KEY,

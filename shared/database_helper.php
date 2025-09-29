@@ -21,7 +21,15 @@ class DatabaseHelper
             } else {
                 $stmt = $this->db->prepare($sql);
                 if (!empty($params)) {
-                    $types = str_repeat('s', count($params));
+                    // Determine parameter types - integers for LIMIT/OFFSET, strings for others
+                    $types = '';
+                    foreach ($params as $param) {
+                        if (is_int($param) || is_numeric($param)) {
+                            $types .= 'i';
+                        } else {
+                            $types .= 's';
+                        }
+                    }
                     $stmt->bind_param($types, ...$params);
                 }
                 $stmt->execute();

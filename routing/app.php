@@ -3,6 +3,7 @@
 session_start();
 include_once 'rbac.php';
 include_once '../config/auth.php';
+include_once '../shared/database_helper.php'; // Include the database helper
 
 // Check if user is logged in
 if (!isset($_SESSION['user'])) {
@@ -57,7 +58,6 @@ if (!$validated_user) {
     exit;
 }
 
-
 // Update session with fresh user data
 $user = [
     'id' => $validated_user['id'] ?? 0,
@@ -69,6 +69,32 @@ $user = [
     'employee_number' => $validated_user['employee_number'] ?? '',
     'session_token' => $session_token
 ];
+
+// --- START OF DELEGATION LOGIC ---
+$db = new DatabaseHelper();
+$current_user_id = $user['id'];
+
+// Check for active delegations for the current user
+$active_delegation = $db->fetchOne("
+    SELECT role_granted
+    FROM delegations
+    WHERE to_user_id = ?
+    AND status = 'Active'
+    AND start_date <= CURDATE()
+    AND end_date >= CURDATE()
+    ORDER BY end_date DESC
+    LIMIT 1
+", [$current_user_id]);
+
+if ($active_delegation) {
+    // If an active delegation exists, temporarily override the user's role
+    $user['role'] = $active_delegation['role_granted'];
+    $user['is_delegated'] = true;  // <-- Set delegation flag
+    error_log("HR4 Debug: User ID {$current_user_id} is currently delegated to role: {$user['role']}");
+} else {
+    $user['is_delegated'] = false; // No delegation
+}
+// --- END OF DELEGATION LOGIC ---
 
 $_SESSION['user'] = $user;
 $sidebarCollapsed = false;

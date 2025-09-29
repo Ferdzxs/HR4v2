@@ -15,6 +15,24 @@ class Auth
         $database = new Database();
         $this->conn = $database->getConnection();
         $this->is_pdo = ($this->conn instanceof PDO);
+        $this->ensureLoginAttemptsTable();
+    }
+
+    private function ensureLoginAttemptsTable()
+    {
+        $sql = "CREATE TABLE IF NOT EXISTS login_attempts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(50) NOT NULL,
+            ip_address VARCHAR(45),
+            attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_username_time (username, attempt_time)
+        ) ENGINE=InnoDB";
+
+        if ($this->is_pdo) {
+            $this->conn->exec($sql);
+        } else {
+            $this->conn->query($sql);
+        }
     }
 
     public function authenticate($username, $password)

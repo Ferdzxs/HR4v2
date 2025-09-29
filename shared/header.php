@@ -8,6 +8,22 @@ function renderHeader($user = null, $sidebarCollapsed = false)
         ? '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M15 19l-7-7 7-7"/></svg>'
         : '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5l7 7-7 7"/></svg>';
 
+    // Delegation indicator icon (Unicode user + shield) with tooltip
+    $delegationIcon = '';
+    if ($user && !empty($user['is_delegated'])) {
+        $roleEscaped = htmlspecialchars($user['role']);
+        $delegationIcon = '
+            <span 
+                class="ml-2 text-yellow-500 cursor-help select-none" 
+                title="You are currently operating in Delegation Mode as ' . $roleEscaped . '" 
+                aria-label="Delegation Mode Indicator"
+                style="font-size: 1.25rem; line-height: 1;"
+            >
+                &#128273;
+            </span>
+        ';
+    }
+
     return '
         <header class="sticky top-0 z-20 flex items-center gap-2 px-4 py-2 border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/70 backdrop-blur">
             <button id="btnSidebar" class="lg:hidden inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--accent-foreground))] h-9 px-3">
@@ -29,7 +45,13 @@ function renderHeader($user = null, $sidebarCollapsed = false)
                         ' . $themeToggleIcon . '
                     </button>
                 </div>
-                ' . ($user ? '<div class="text-sm">' . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . ' · <span class="text-slate-500">' . htmlspecialchars($user['role']) . '</span></div>' : '') . '
+                ' . ($user ? '
+                    <div class="text-sm flex items-center whitespace-nowrap">
+                        ' . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . ' · 
+                        <span class="text-slate-500 ml-1">' . htmlspecialchars($user['role']) . '</span>
+                        ' . $delegationIcon . '
+                    </div>
+                ' : '') . '
                 ' . ($user ? '<button id="btnLogout" class="border border-[hsl(var(--border))] bg-transparent hover:bg-[hsl(var(--accent))] inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-9 px-3">Logout</button>' : '') . '
             </div>
         </header>
